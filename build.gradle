@@ -17,12 +17,16 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
 
+def paperApiVersion = '26.4.build.67-alpha'
+// Allow compatibility tests to run the same compiled code with an older Paper API runtime.
+def paperTestApiVersion = providers.gradleProperty('paperTestApiVersion').getOrElse(paperApiVersion)
+
 dependencies {
-    compileOnly "io.papermc.paper:paper-api:26.4.build.67-alpha"
-    compileOnly "com.google.code.gson:gson:2.15.0"
+    // Gson is supplied transitively by Paper; do not override or bundle it.
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    testCompileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
     testImplementation "org.junit.jupiter:junit-jupiter:6.1.3"
-    testImplementation "com.google.code.gson:gson:2.15.0"
-    testRuntimeOnly "io.papermc.paper:paper-api:26.4.build.67-alpha"
+    testRuntimeOnly "io.papermc.paper:paper-api:${paperTestApiVersion}"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:6.1.3"
 }
 
