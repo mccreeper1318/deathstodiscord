@@ -8,6 +8,8 @@ All notable changes to DeathsToDiscord are documented here.
 
 - Updated the Gradle wrapper from `9.8.2` to `9.9.3`.
 - Updated the Paper API from `26.3.build.244-stable` to `26.4.build.67-alpha` for compatibility testing.
+- Use Paper's bundled Gson instead of an independently pinned version.
+- Added automated tests against Paper 26.2 and 26.3 API runtime dependencies.
 
 ## 1.5.1
 
