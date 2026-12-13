@@ -7,6 +7,7 @@ All notable changes to DeathsToDiscord are documented here.
 ### Changed
 
 - Updated the Gradle wrapper from `9.8.2` to `9.9.3`.
+- Updated the Paper API from `26.3.build.244-stable` to `26.4.build.67-alpha` for compatibility testing.
 
 ## 1.5.1
 
