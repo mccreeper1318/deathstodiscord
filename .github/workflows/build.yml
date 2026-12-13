@@ -53,6 +53,20 @@ jobs:
           echo "version=$PROJECT_VERSION" >> "$GITHUB_OUTPUT"
           echo "Project version: $PROJECT_VERSION"
 
+      - name: Test with older Paper API runtime dependencies
+        shell: bash
+        run: |
+          for PAPER_VERSION in 26.2.build.121-stable 26.3.build.244-stable; do
+            echo "Testing with Paper API runtime: $PAPER_VERSION"
+            ./gradlew --no-daemon -PpaperTestApiVersion="$PAPER_VERSION" dependencyInsight --configuration testRuntimeClasspath --dependency com.google.code.gson:gson
+            ./gradlew --no-daemon -PpaperTestApiVersion="$PAPER_VERSION" clean test
+          done
+
+      - name: Inspect default Gson dependency resolution
+        run: |
+          ./gradlew --no-daemon dependencyInsight --configuration compileClasspath --dependency com.google.code.gson:gson
+          ./gradlew --no-daemon dependencyInsight --configuration testRuntimeClasspath --dependency com.google.code.gson:gson
+
       - name: Build and test plugin
         run: ./gradlew --no-daemon clean build
 
