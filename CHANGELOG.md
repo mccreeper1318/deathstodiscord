@@ -2,6 +2,12 @@
 
 All notable changes to DeathsToDiscord are documented here.
 
+## 1.5.2
+
+### Changed
+
+- Updated the Gradle wrapper from `9.8.2` to `9.9.3`.
+
 ## 1.5.1
 
 ### Changed
