@@ -2,7 +2,6 @@ package com.pinnacle.deathstodiscord;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.IOException;
@@ -62,23 +61,9 @@ final class KnownPlayerDirectory {
             logDiscoveryFailure("Could not enumerate Bukkit's historical players", error);
         }
 
-        List<World> worlds;
+        Path levelDirectory;
         try {
-            worlds = Bukkit.getWorlds();
-        } catch (RuntimeException error) {
-            logDiscoveryFailure("Could not enumerate worlds for historical-player discovery", error);
-            resolveNamesOverMultipleTicks(bukkitKnownUuids, onComplete);
-            return;
-        }
-
-        if (worlds.isEmpty()) {
-            resolveNamesOverMultipleTicks(bukkitKnownUuids, onComplete);
-            return;
-        }
-
-        Path playerDataDirectory;
-        try {
-            playerDataDirectory = worlds.get(0).getWorldFolder().toPath().resolve("playerdata");
+            levelDirectory = Bukkit.getServer().getLevelDirectory();
         } catch (RuntimeException error) {
             logDiscoveryFailure("Could not locate the historical player-data directory", error);
             resolveNamesOverMultipleTicks(bukkitKnownUuids, onComplete);
@@ -88,14 +73,7 @@ final class KnownPlayerDirectory {
         try {
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 List<UUID> playerUuids = safelyScanPlayerData(
-                        () -> {
-                            try (Stream<Path> files = Files.isDirectory(playerDataDirectory)
-                                    ? Files.list(playerDataDirectory)
-                                    : Stream.empty()) {
-                                return PlayerDataFileParser.parseUuids(
-                                        files.map(path -> path.getFileName().toString()).toList());
-                            }
-                        },
+                        () -> scanPlayerData(levelDirectory),
                         error -> logDiscoveryFailure("Could not scan historical player data", error));
 
                 List<UUID> discoveredUuids = mergeHistoricalPlayerUuids(bukkitKnownUuids, playerUuids);
@@ -110,6 +88,20 @@ final class KnownPlayerDirectory {
         } catch (RuntimeException error) {
             logDiscoveryFailure("Could not schedule historical player-data scanning", error);
             resolveNamesOverMultipleTicks(bukkitKnownUuids, onComplete);
+        }
+    }
+
+    static List<UUID> scanPlayerData(Path levelDirectory) throws IOException {
+        // Modern Paper stores player data under the level root, not in a dimension folder.
+        Path playerDataDirectory = levelDirectory.resolve("players").resolve("data");
+        if (!Files.isDirectory(playerDataDirectory)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(playerDataDirectory)) {
+            return PlayerDataFileParser.parseUuids(files
+                    .filter(Files::isRegularFile)
+                    .map(path -> path.getFileName().toString())
+                    .toList());
         }
     }
 

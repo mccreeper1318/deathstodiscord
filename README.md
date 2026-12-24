@@ -20,7 +20,7 @@ Instead of posting a new Discord message every time someone dies, the plugin cre
 
 ## Requirements
 
-- Paper **26.2 or newer** (1.5.2 development builds target Paper 26.4 build 67 alpha; runtime compatibility with 26.4 is not yet confirmed)
+- Paper **26.2 or newer** (1.5.2 development builds target Paper 26.4.1 build 88 beta; live-server compatibility with 26.4/26.4.1 is not yet confirmed)
 - Java **25**
 - A Discord server where you can create a webhook
 - A Minecraft scoreboard objective that tracks player deaths

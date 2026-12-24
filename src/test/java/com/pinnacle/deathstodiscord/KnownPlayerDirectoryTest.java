@@ -1,12 +1,16 @@
 package com.pinnacle.deathstodiscord;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -30,7 +34,7 @@ class KnownPlayerDirectoryTest {
     }
 
     @Test
-    void mergesBukkitKnownPlayersWithFirstWorldPlayerData() {
+    void mergesBukkitKnownPlayersWithLevelPlayerData() {
         UUID bukkitOnly = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
         UUID shared = UUID.fromString("123e4567-e89b-12d3-a456-426614174001");
         UUID playerDataOnly = UUID.fromString("123e4567-e89b-12d3-a456-426614174002");
@@ -40,6 +44,32 @@ class KnownPlayerDirectoryTest {
                 List.of(shared, playerDataOnly));
 
         assertEquals(List.of(bukkitOnly, shared, playerDataOnly), result);
+    }
+
+    @Test
+    void scansModernPlayerDataUnderTheActualLevelRoot(@TempDir Path tempDir) throws IOException {
+        Path level = Files.createDirectories(tempDir.resolve("custom-level"));
+        Path modern = Files.createDirectories(level.resolve("players/data"));
+        Path old = Files.createDirectories(level.resolve("dimensions/minecraft/overworld/playerdata"));
+
+        UUID modernPlayer = UUID.randomUUID();
+        UUID secondPlayer = UUID.randomUUID();
+        UUID legacyPlayer = UUID.randomUUID();
+        UUID directoryName = UUID.randomUUID();
+
+        Files.createFile(modern.resolve(modernPlayer + ".dat"));
+        Files.createFile(modern.resolve(secondPlayer + ".DAT"));
+        Files.createFile(modern.resolve("not-a-uuid.dat"));
+        Files.createFile(modern.resolve(modernPlayer + ".dat_old"));
+        Files.createDirectory(modern.resolve(directoryName + ".dat"));
+        Files.createFile(old.resolve(legacyPlayer + ".dat"));
+
+        assertEquals(Set.of(modernPlayer, secondPlayer), Set.copyOf(KnownPlayerDirectory.scanPlayerData(level)));
+    }
+
+    @Test
+    void missingModernPlayerDataDirectoryIsAnEmptyFallback(@TempDir Path level) throws IOException {
+        assertTrue(KnownPlayerDirectory.scanPlayerData(level).isEmpty());
     }
 
     @Test

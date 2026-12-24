@@ -6,10 +6,15 @@ All notable changes to DeathsToDiscord are documented here.
 
 ### Changed
 
-- Updated the Gradle wrapper from `9.8.2` to `9.9.3`.
-- Updated the Paper API from `26.3.build.244-stable` to `26.4.build.67-alpha` for compatibility testing.
+- Updated the Gradle wrapper to `9.9.4`.
+- Updated the Paper API to `26.4.1.build.88-beta`.
 - Use Paper's bundled Gson instead of an independently pinned version.
-- Added automated tests against Paper 26.2 and 26.3 API runtime dependencies.
+- Modernized `/d2d reload` command registration.
+- Added automated compatibility tests for Paper 26.2, 26.3, 26.4 and 26.4.1 API dependencies.
+
+### Fixed
+
+- Corrected the historical player-data directory.
 
 ## 1.5.1
 

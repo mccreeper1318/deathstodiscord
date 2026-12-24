@@ -44,11 +44,7 @@ public class DeathsToDiscordPlugin extends org.bukkit.plugin.java.JavaPlugin {
         Bukkit.getPluginManager().registerEvents(
                 new PlayerActivityListener(playerDirectory, this::onPlayerDeath), this);
 
-        D2dCommand commandHandler = new D2dCommand(this::reloadPlugin);
-        if (getCommand("d2d") != null) {
-            getCommand("d2d").setExecutor(commandHandler);
-            getCommand("d2d").setTabCompleter(commandHandler);
-        }
+        registerCommand("d2d", "Manage DeathsToDiscord", new D2dCommand(this::reloadPlugin));
 
         loadAndApplySettings(null, false);
         playerDirectory.discoverHistoricalPlayers(() -> {

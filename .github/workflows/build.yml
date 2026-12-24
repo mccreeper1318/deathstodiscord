@@ -56,7 +56,7 @@ jobs:
       - name: Test with older Paper API runtime dependencies
         shell: bash
         run: |
-          for PAPER_VERSION in 26.2.build.121-stable 26.3.build.244-stable; do
+          for PAPER_VERSION in 26.2.build.121-stable 26.3.build.244-stable 26.4.build.71-alpha; do
             echo "Testing with Paper API runtime: $PAPER_VERSION"
             ./gradlew --no-daemon -PpaperTestApiVersion="$PAPER_VERSION" dependencyInsight --configuration testRuntimeClasspath --dependency com.google.code.gson:gson
             ./gradlew --no-daemon -PpaperTestApiVersion="$PAPER_VERSION" clean test

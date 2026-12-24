@@ -17,7 +17,7 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
 
-def paperApiVersion = '26.4.build.67-alpha'
+def paperApiVersion = '26.4.1.build.88-beta'
 // Allow compatibility tests to run the same compiled code with an older Paper API runtime.
 def paperTestApiVersion = providers.gradleProperty('paperTestApiVersion').getOrElse(paperApiVersion)
 
